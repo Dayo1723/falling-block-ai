@@ -323,12 +323,11 @@ S = L(100n^2 + 50\min(c,5)) + d_s + 2d_h
 
 Where:
 
-- L is the level before the placement.
-- n is the number of rows cleared simultaneously.
-- c is the number of consecutive clearing placements
-  following the first.
-- d_s is the number of cells travelled by soft drop.
-- d_h is the number of cells travelled by hard drop.
+- $L$ is the level before the placement.
+- $n$ is the number of rows cleared simultaneously.
+- $c$ is the number of consecutive clearing placements following the first.
+- $d_s$ is the number of cells travelled by soft drop.
+- $d_h$ is the number of cells travelled by hard drop.
 
 ## Game Over
 
