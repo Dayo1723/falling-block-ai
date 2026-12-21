@@ -36,8 +36,9 @@ flowchart TD
     H --> J[Game Observation]
 
     J --> K[AI Agent]
-    K --> L[Move Generator]
-    K --> C
+    K -->|Request candidates| L[Move Generator]
+    L -->|Candidate placements| K
+    K -->|Selected placement| C
 
     M[Benchmark Runner] --> C
     M --> G
@@ -50,7 +51,7 @@ The application follows a source layout, with application
 code contained within `src/falling_block_ai/`.
 
 | Package | Responsibility |
-|---------|----------------|
+|---|---|
 | `core` | Game simulation, state representation and rules |
 | `ai` | Move generation, heuristic evaluation and agent strategies |
 | `ui` | Rendering, input handling, audio and graphical views |
@@ -84,7 +85,7 @@ outside the application package in `tests/` and
 | Piece Generator | Generates reproducible piece sequences |
 | Human Controller | Translates keyboard input into game actions |
 | AI Controller | Executes action sequences selected by AI agents |
-| AI Agent | Evaluates candidate placements and selects a move |
+| AI Agent | Selects candidate placements according to its strategy |
 | Move Generator | Discovers candidate placements and corresponding action sequences |
 | Renderer | Displays the current game state |
 | Persistence | Manages local settings and high scores |
@@ -93,8 +94,9 @@ outside the application package in `tests/` and
 ## Game Engine
 
 The game engine is independent of the graphical framework.
-It contains the logic responsible for movement, rotation,
-collision detection, gravity, locking, row clearing and scoring.
+It coordinates movement, rotation, gravity, holding, locking,
+row clearing and scoring, delegating collision detection
+and board operations to the board representation.
 
 The engine is the sole authority responsible for modifying
 the live game state.
@@ -177,14 +179,34 @@ the game engine.
 
 This follows the Strategy design pattern.
 
+### Agent Configurations
+
+| Agent | Strategy | Search depth |
+|---|---|---|
+| Random | Random legal placement | N/A |
+| Greedy | Heuristic search | 1 |
+| Lookahead | Heuristic search | 2 |
+
+Greedy and Lookahead share a configurable heuristic
+search implementation, differing only in search depth.
+
+Random is used exclusively as a benchmarking baseline.
+
 ### Game Observation
 
-AI agents receive an immutable snapshot containing the
-information required to make decisions.
+AI agents receive an immutable snapshot of the permitted
+game state information, including:
 
-Observations exclude the internal state of the random
-number generator and future pieces beyond the visible
-preview queue.
+- Board configuration.
+- Active tetromino.
+- Held tetromino and hold availability.
+- Visible preview queue.
+- Score, level and cleared rows.
+- Combo counter.
+
+Observations exclude the internal state of the
+pseudorandom number generator, the remaining shuffled
+bag and future pieces beyond the visible preview queue.
 
 This prevents agents from modifying the live game state
 or accessing privileged information.
@@ -209,6 +231,39 @@ duplicate exploration.
 Action sequences are reconstructed by following parent
 references from a target state to the initial state
 and reversing the resulting sequence.
+
+Each candidate placement contains the resulting tetromino
+position, orientation and corresponding action sequence.
+
+### Hold-Aware Move Generation
+
+When hold is available, the move generator considers
+two alternative starting states:
+
+- The current active tetromino without using hold.
+- The incoming tetromino following a hold action.
+
+If the hold slot is occupied, the active and held
+tetrominoes are exchanged. Otherwise, the next piece
+is consumed from the preview queue.
+
+Breadth-first search is performed independently for
+each valid starting state. Action sequences generated
+through the hold branch are prefixed with a hold action.
+
+Both sets of candidate placements are made available
+to the agent for evaluation and selection.
+
+During multi-ply search, each hypothetical state
+maintains its own hold slot, hold availability and
+remaining known preview queue.
+
+Hold becomes available again after each simulated
+placement. Search branches cannot access unknown future
+pieces beyond the original observation.
+
+All hold operations are subject to the standard
+spawning, collision and timing constraints.
 
 ### Timing Validation
 
@@ -235,11 +290,50 @@ AI agents evaluate candidate placements using a
 copy-and-simulate approach.
 
 Each hypothetical board is created by independently
-copying the board's rows. Immutable cell identifiers
-can safely be shared between copies.
+copying its rows. Immutable cell identifiers and piece
+definitions can safely be shared between copies.
 
-This prevents hypothetical placements from modifying
-the live game or interfering with other candidates.
+Each search branch independently maintains the
+simulation data required to evaluate subsequent
+placements, including:
+
+- Board configuration.
+- Active and held tetrominoes.
+- Hold availability.
+- Remaining known preview queue.
+- Scoring and progression information.
+
+Hypothetical simulations cannot modify the live game
+state, advance the live piece generator or interfere
+with other search branches.
+
+### Heuristic Search
+
+Greedy and Lookahead agents share a recursive,
+depth-limited search algorithm.
+
+For each candidate placement, the agent simulates
+the resulting game state and recursively explores
+subsequent placements until the configured search
+depth is reached or the game ends.
+
+Candidate sequences are evaluated using accumulated
+gameplay rewards and a heuristic evaluation of the
+final board configuration.
+
+The initial board evaluation considers:
+
+- Aggregate height.
+- Maximum height.
+- Number of holes.
+- Surface bumpiness.
+
+Only the first placement of the selected sequence
+is executed. The agent performs a new search after
+each placement using an updated observation.
+
+Heuristic features and weights will be evaluated
+and refined through benchmarking.
 
 ## Simulation Timing
 
