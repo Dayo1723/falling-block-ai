@@ -16,6 +16,34 @@ The primary design objectives are:
 - Reproducible simulations.
 - Independence between game logic and graphical presentation.
 
+## System Architecture
+
+```mermaid
+flowchart TD
+    A[Application Controller] --> B[Human Controller]
+    A --> C[AI Controller]
+    A --> D[Renderer]
+    A --> E[Persistence]
+
+    B --> F[Game Actions]
+    C --> F
+    F --> G[Game Engine]
+
+    G --> H[Game State]
+    G --> I[Piece Generator]
+
+    H --> D
+    H --> J[Game Observation]
+
+    J --> K[AI Agent]
+    K --> L[Move Generator]
+    K --> C
+
+    M[Benchmark Runner] --> C
+    M --> G
+    M --> N[Performance Results]
+```
+
 ## Project Structure
 
 The application follows a source layout, with application
@@ -45,34 +73,6 @@ outside the application package in `tests/` and
   the same game engine.
 - Presentation-specific data is maintained separately
   from logical game state.
-
-## System Architecture
-
-```mermaid
-flowchart TD
-    A[Application Controller] --> B[Human Controller]
-    A --> C[AI Controller]
-    A --> D[Renderer]
-    A --> E[Persistence]
-
-    B --> F[Game Actions]
-    C --> F
-    F --> G[Game Engine]
-
-    G --> H[Game State]
-    G --> I[Piece Generator]
-
-    H --> D
-    H --> J[Game Observation]
-
-    J --> K[AI Agent]
-    K --> L[Move Generator]
-    K --> C
-
-    M[Benchmark Runner] --> C
-    M --> G
-    M --> N[Performance Results]
-```
 
 ## Component Responsibilities
 
