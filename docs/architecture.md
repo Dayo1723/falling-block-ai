@@ -16,6 +16,36 @@ The primary design objectives are:
 - Reproducible simulations.
 - Independence between game logic and graphical presentation.
 
+## Project Structure
+
+The application follows a source layout, with application
+code contained within `src/falling_block_ai/`.
+
+| Package | Responsibility |
+|---------|----------------|
+| `core` | Game simulation, state representation and rules |
+| `ai` | Move generation, heuristic evaluation and agent strategies |
+| `ui` | Rendering, input handling, audio and graphical views |
+| `assets` | Fonts, textures, icons and audio resources |
+
+Application initialisation and persistence are managed
+through separate top-level modules within the application
+package.
+
+Automated tests and benchmarking tools are maintained
+outside the application package in `tests/` and
+`benchmarks/` respectively.
+
+### Dependency Constraints
+
+- The core package remains independent of graphical frameworks.
+- AI agents depend on the core simulation and remain
+  independent of the user interface.
+- Both graphical gameplay and headless benchmarking use
+  the same game engine.
+- Presentation-specific data is maintained separately
+  from logical game state.
+
 ## System Architecture
 
 ```mermaid
