@@ -222,7 +222,7 @@ The interval between downward movements decreases
 exponentially until a minimum interval is reached.
 
 ```math
-t(L) = \max\left(50,\ 1000 \times 0.8^{L-1}\right)
+t(L) = \max\left(50,\ 1000 \times 0.85^{L-1}\right)
 ```
 
 The function uses the following parameters.
@@ -232,22 +232,21 @@ The function uses the following parameters.
 | $L$ | Variable | Current level |
 | $t(L)$ | Variable | Gravity interval in milliseconds |
 | Initial interval | 1,000 ms | Gravity interval at level 1 |
-| Decay factor | 0.8 | Multiplier applied per level |
+| Decay factor | 0.85 | Multiplier applied per level |
 | Minimum interval | 50 ms | Lower bound on the gravity interval |
 
-Each level increases the falling speed by 25% until the
-minimum gravity interval is reached, limiting the maximum
-falling speed under gravity to 20 cells per second.
+Each level increases the falling speed by approximately
+17.65% until the minimum gravity interval is reached at
+level 20, limiting the maximum falling speed under
+gravity to 20 cells per second.
 
 | Level | Interval (ms) | Cells per second |
-|------:|--------------:|-----------------:|
-| 1 | 1,000 | 1.00 |
-| 3 | 640 | 1.56 |
-| 5 | 410 | 2.44 |
-| 7 | 262 | 3.81 |
-| 10 | 134 | 7.45 |
-| 12 | 86 | 11.64 |
-| 15 | 50 | 20.00 |
+|-------|---------------|------------------|
+| 1     | 1000.00       | 1.00             |
+| 5     | 522.01        | 1.92             |
+| 10    | 231.62        | 4.32             |
+| 15    | 102.77        | 9.73             |
+| 20+   | 50.00         | 20.00            |
 
 Values are rounded for display.
 
