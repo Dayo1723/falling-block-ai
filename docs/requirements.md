@@ -15,9 +15,9 @@ The first release should support one complete endless game, whether a person or 
 | R5 | Retain personal bests | Finish a human run and relaunch. The best score persists. A lower score or an AI run cannot replace it. Missing or invalid save data must allow a new game. |
 | R6 | Support desktop presentation | Switch between windowed and fullscreen mid-run. The board keeps square cells, all controls remain visible and the run continues from the same state. |
 | R7 | Provide audio | Hear looping music and distinct effects for locking and clearing. Proposed settings allow each channel to be muted independently. |
-| R8 | Watch an agent | Select random, greedy or lookahead before a run. Change playback speed and verify that the same recorded actions produce the same board and score. |
+| R8 | Watch an agent | Verify that only Greedy and Lookahead are selectable. Start a run with each agent. Change playback speed and verify that the same recorded actions produce the same board and score. |
 | R9 | Enforce legal moves | Replay an agent's actions through the same rules used for human input. Reject a placement if the piece locks before the required actions finish. |
-| R10 | Compare agents | Run all three without a window on the same list of piece seeds. Record agent settings, seeds, score, pieces locked, rows cleared, stop reason and decision times. |
+| R10 | Compare agents | Run Random, Greedy and Lookahead without a window on the same list of piece seeds. Record agent settings, seeds, score, pieces locked, rows cleared, stop reason and decision times. |
 
 ## Engineering checks
 
