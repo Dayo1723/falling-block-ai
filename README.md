@@ -2,7 +2,7 @@
 
 Falling Block AI is a Python desktop puzzle game for macOS and Windows. Play an endless run yourself or watch an autonomous agent tackle the same falling pieces.
 
-**Status — Design in progress.** There is no playable build yet.
+**Status — Early development.** There is no playable build yet.
 
 ## How much is a preview worth?
 
@@ -28,3 +28,44 @@ The comparison will use repeatable piece sequences. Each agent must find a legal
 
 - [Release requirements](docs/requirements.md) define what a working release should demonstrate.
 - [Game rules](docs/game-rules.md) describe how a turn works and which decisions still need playtesting.
+
+## Development Setup
+
+### Prerequisites
+
+- Git
+- uv
+
+### Installation
+
+Clone the repository and navigate to the project directory.
+
+```bash
+git clone https://github.com/Dayo1723/falling-block-ai.git
+cd falling-block-ai
+```
+
+Install the project and development dependencies.
+
+```bash
+uv sync --locked
+```
+
+### Running the Application
+
+```bash
+uv run falling-block-ai
+```
+
+The application currently contains a placeholder entry point
+while the game engine is under development.
+
+### Development Commands
+
+| Command | Purpose |
+|---------|---------|
+| `uv run pytest` | Run automated tests |
+| `uv run ruff check .` | Check for linting violations |
+| `uv run ruff format .` | Format source files |
+| `uv run ruff format --check .` | Verify formatting |
+| `uv run mypy src tests` | Perform static type checking |
