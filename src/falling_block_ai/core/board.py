@@ -7,6 +7,7 @@ type BoardSnapshot = tuple[tuple[BoardCell, ...], ...]
 class Board:
     WIDTH = 10
     HEIGHT = 24
+    HIDDEN_ROWS = 4
 
     def __init__(self) -> None:
         self._grid: list[list[BoardCell]] = [
