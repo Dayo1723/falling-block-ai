@@ -4,12 +4,17 @@ import pytest
 
 from falling_block_ai.core.game_state import GameState
 from falling_block_ai.core.piece_generator import PieceGenerator
-from falling_block_ai.core.tetromino import Cell, TetrominoType
+from falling_block_ai.core.tetromino import Tetromino, TetrominoType
 
 
-def test_game_state_initialisation() -> None:
-    state = GameState(seed=42)
+@pytest.fixture
+def state() -> GameState:
+    generator = PieceGenerator(seed=42)
+    piece = Tetromino(TetrominoType.T, origin=(3, 3))
+    return GameState(generator, piece)
 
+
+def test_game_state_initialisation(state: GameState) -> None:
     assert all(cell is None for row in state.board.snapshot() for cell in row)
     assert state.held_piece is None
     assert state.can_hold is True
@@ -19,37 +24,7 @@ def test_game_state_initialisation() -> None:
     assert state.lock_elapsed_ms == state.gravity_elapsed_ms == 0
 
 
-def test_initial_active_piece() -> None:
-    state = GameState(seed=42)
-    generator = PieceGenerator(seed=42)
-
-    assert state.active_piece.piece_type == generator.next_piece()
-    assert state.piece_generator.preview() == generator.preview()
-
-
-@pytest.mark.parametrize(
-    ("piece_type", "expected_origin"),
-    [
-        (TetrominoType.I, (3, 3)),
-        (TetrominoType.J, (3, 3)),
-        (TetrominoType.L, (3, 3)),
-        (TetrominoType.O, (4, 3)),
-        (TetrominoType.S, (3, 3)),
-        (TetrominoType.T, (3, 3)),
-        (TetrominoType.Z, (3, 3)),
-    ],
-)
-def test_spawn_position(piece_type: TetrominoType, expected_origin: Cell) -> None:
-    state = GameState(seed=42)
-    piece = state._spawn_piece(piece_type)
-
-    assert piece.origin == expected_origin
-    assert piece.rotation == 0
-    assert piece.piece_type == piece_type
-
-
-def test_observation_matches_state() -> None:
-    state = GameState(seed=42)
+def test_observation_matches_state(state: GameState) -> None:
     state.score = 1500
     state.level = 3
     state.lines_cleared = 24
@@ -70,19 +45,17 @@ def test_observation_matches_state() -> None:
     assert observation.lines_cleared == state.lines_cleared
     assert observation.gravity_elapsed_ms == state.gravity_elapsed_ms
     assert observation.lock_elapsed_ms == state.lock_elapsed_ms
+    assert observation.game_over == state.game_over
 
 
-def test_observation_is_immutable() -> None:
-    state = GameState(seed=42)
+def test_observation_is_immutable(state: GameState) -> None:
     observation = state.observe()
 
     with pytest.raises(FrozenInstanceError):
         observation.score = 100  # type: ignore[misc]
 
 
-def test_observation_is_independent() -> None:
-    state = GameState(seed=42)
-
+def test_observation_is_independent(state: GameState) -> None:
     original_piece = state.active_piece
     original_preview = state.piece_generator.preview()
 
@@ -92,7 +65,8 @@ def test_observation_is_independent() -> None:
     state.held_piece = TetrominoType.T
     state.can_hold = False
     state.board._grid[10][5] = TetrominoType.L
-    state.active_piece = state._spawn_piece(state.piece_generator.next_piece())
+    state.active_piece = state.active_piece.rotated_clockwise()
+    state.piece_generator.next_piece()
 
     assert observation.score == 0
     assert observation.held_piece is None
@@ -102,8 +76,7 @@ def test_observation_is_independent() -> None:
     assert observation.preview == original_preview
 
 
-def test_observation_limits_preview() -> None:
-    state = GameState(seed=42)
+def test_observation_limits_preview(state: GameState) -> None:
     observation = state.observe()
 
     assert len(observation.preview) == PieceGenerator.PREVIEW_COUNT
@@ -111,9 +84,7 @@ def test_observation_limits_preview() -> None:
     assert not hasattr(observation, "piece_generator")
 
 
-def test_observe_does_not_consume_pieces() -> None:
-    state = GameState(seed=42)
-
+def test_observe_does_not_consume_pieces(state: GameState) -> None:
     original_preview = state.piece_generator.preview()
 
     for _ in range(10):
