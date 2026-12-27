@@ -57,3 +57,29 @@ def test_hold_with_empty_slot() -> None:
     )
     assert engine.state.active_piece.piece_type == preview_before_hold[0]
     assert engine.state.can_hold is False
+
+
+def test_hold_swaps_with_held_piece() -> None:
+    engine = GameEngine(seed=42)
+    engine.hold()
+    engine.state.can_hold = True
+    engine.state.active_piece = (
+        engine.state.active_piece.rotated_clockwise().translated(3, 7)
+    )
+    engine.state.gravity_elapsed_ms = 300
+    engine.state.lock_elapsed_ms = 100
+    original_active_piece_type = engine.state.active_piece.piece_type
+    original_held_piece_type = engine.state.held_piece
+    original_preview = engine.state.piece_generator.preview()
+
+    hold_success = engine.hold()
+
+    assert hold_success is True
+    assert engine.state.active_piece.piece_type == original_held_piece_type
+    assert engine.state.held_piece == original_active_piece_type
+    assert engine.state.piece_generator.preview() == original_preview
+    assert engine.state.gravity_elapsed_ms == engine.state.lock_elapsed_ms == 0
+    assert engine.state.active_piece == engine._spawn_piece(
+        engine.state.active_piece.piece_type
+    )
+    assert engine.state.can_hold is False
