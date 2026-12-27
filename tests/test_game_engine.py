@@ -31,3 +31,29 @@ def test_spawn_position(piece_type: TetrominoType, expected_origin: Cell) -> Non
     assert piece.origin == expected_origin
     assert piece.rotation == 0
     assert piece.piece_type == piece_type
+
+
+def test_hold_with_empty_slot() -> None:
+    engine = GameEngine(seed=42)
+
+    assert engine.state.held_piece is None
+
+    active_piece_type = engine.state.active_piece.piece_type
+
+    engine.state.active_piece = (
+        engine.state.active_piece.rotated_clockwise().translated(2, 10)
+    )
+    preview_before_hold = engine.state.piece_generator.preview()
+    engine.state.gravity_elapsed_ms = 300
+    engine.state.lock_elapsed_ms = 100
+
+    engine.hold()
+
+    assert engine.state.held_piece == active_piece_type
+    assert engine.state.gravity_elapsed_ms == engine.state.lock_elapsed_ms == 0
+    assert preview_before_hold[1:] == engine.state.piece_generator.preview()[:-1]
+    assert engine.state.active_piece == engine._spawn_piece(
+        engine.state.active_piece.piece_type
+    )
+    assert engine.state.active_piece.piece_type == preview_before_hold[0]
+    assert engine.state.can_hold is False
