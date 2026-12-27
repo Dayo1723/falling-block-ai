@@ -22,6 +22,7 @@ def test_game_state_initialisation(state: GameState) -> None:
     assert state.level == 1
     assert state.lines_cleared == 0
     assert state.lock_elapsed_ms == state.gravity_elapsed_ms == 0
+    assert state.game_over is False
 
 
 def test_observation_matches_state(state: GameState) -> None:
@@ -32,6 +33,7 @@ def test_observation_matches_state(state: GameState) -> None:
     state.can_hold = False
     state.gravity_elapsed_ms = 250
     state.lock_elapsed_ms = 100
+    state.game_over = True
 
     observation = state.observe()
 
