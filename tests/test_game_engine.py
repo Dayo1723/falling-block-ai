@@ -83,3 +83,26 @@ def test_hold_swaps_with_held_piece() -> None:
         engine.state.active_piece.piece_type
     )
     assert engine.state.can_hold is False
+
+
+def test_second_hold_is_rejected() -> None:
+    engine = GameEngine(seed=42)
+
+    engine.hold()
+
+    engine.state.gravity_elapsed_ms = 300
+    engine.state.lock_elapsed_ms = 100
+
+    original_active_piece_type = engine.state.active_piece.piece_type
+    original_held_piece_type = engine.state.held_piece
+    original_preview = engine.state.piece_generator.preview()
+
+    second_hold_success = engine.hold()
+
+    assert second_hold_success is False
+    assert engine.state.active_piece.piece_type == original_active_piece_type
+    assert engine.state.held_piece == original_held_piece_type
+    assert engine.state.piece_generator.preview() == original_preview
+    assert engine.state.gravity_elapsed_ms == 300
+    assert engine.state.lock_elapsed_ms == 100
+    assert engine.state.can_hold is False
