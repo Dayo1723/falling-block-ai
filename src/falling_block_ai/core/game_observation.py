@@ -16,3 +16,4 @@ class GameObservation:
     lines_cleared: int
     gravity_elapsed_ms: int
     lock_elapsed_ms: int
+    game_over: bool
