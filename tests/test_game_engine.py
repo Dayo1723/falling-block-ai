@@ -1,9 +1,11 @@
+from collections.abc import Callable
+
 import pytest
 
 from falling_block_ai.core.board import Board
 from falling_block_ai.core.game_engine import GameEngine
 from falling_block_ai.core.piece_generator import PieceGenerator
-from falling_block_ai.core.tetromino import Cell, TetrominoType
+from falling_block_ai.core.tetromino import Cell, Tetromino, TetrominoType
 
 
 def test_initial_active_piece() -> None:
@@ -126,3 +128,72 @@ def test_blocked_spawn_after_hold_ends_game() -> None:
     engine.state.can_hold = True
 
     assert engine.hold() is False
+
+
+@pytest.mark.parametrize(
+    ("move", "expected_origin"),
+    [
+        (GameEngine.move_left, (3, 10)),
+        (GameEngine.move_right, (5, 10)),
+        (GameEngine.move_down, (4, 11)),
+    ],
+)
+def test_successful_move(
+    move: Callable[[GameEngine], bool], expected_origin: Cell
+) -> None:
+    engine = GameEngine(seed=42)
+    engine.state.active_piece = Tetromino(TetrominoType.O, origin=(4, 10))
+    engine.state.gravity_elapsed_ms = 300
+    engine.state.lock_elapsed_ms = 100
+
+    move_success = move(engine)
+
+    assert move_success is True
+    assert engine.state.active_piece == Tetromino(TetrominoType.O, expected_origin)
+    assert engine.state.gravity_elapsed_ms == 300
+    assert engine.state.lock_elapsed_ms == 100
+
+
+@pytest.mark.parametrize(
+    ("move", "starting_origin"),
+    [
+        (GameEngine.move_left, (0, 10)),
+        (GameEngine.move_right, (8, 10)),
+        (GameEngine.move_down, (4, 22)),
+    ],
+)
+def test_move_blocked_by_boundary(
+    move: Callable[[GameEngine], bool], starting_origin: Cell
+) -> None:
+    engine = GameEngine(seed=42)
+    engine.state.active_piece = Tetromino(TetrominoType.O, origin=starting_origin)
+
+    move_success = move(engine)
+
+    assert move_success is False
+    assert engine.state.active_piece == Tetromino(
+        TetrominoType.O, origin=starting_origin
+    )
+
+
+def test_move_blocked_by_locked_cell() -> None:
+    engine = GameEngine(seed=42)
+    engine.state.active_piece = Tetromino(TetrominoType.O, origin=(4, 10))
+    engine.state.board._grid[10][3] = TetrominoType.O
+
+    move_success = engine.move_left()
+
+    assert move_success is False
+    assert engine.state.active_piece == Tetromino(TetrominoType.O, origin=(4, 10))
+
+
+def test_move_after_game_over_is_rejected() -> None:
+    engine = GameEngine(seed=42)
+    engine.state.active_piece = Tetromino(TetrominoType.O, origin=(4, 10))
+
+    engine.state.game_over = True
+
+    move_success = engine.move_left()
+
+    assert move_success is False
+    assert engine.state.active_piece == Tetromino(TetrominoType.O, origin=(4, 10))

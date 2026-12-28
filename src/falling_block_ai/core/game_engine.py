@@ -48,3 +48,22 @@ class GameEngine:
         self.state.game_over = not self.state.board.can_place(self.state.active_piece)
 
         return True
+
+    def _try_place(self, candidate: Tetromino) -> bool:
+        if not self.state.game_over and self.state.board.can_place(candidate):
+            self.state.active_piece = candidate
+            return True
+
+        return False
+
+    def move_left(self) -> bool:
+        new_tetromino = self.state.active_piece.translated(-1, 0)
+        return self._try_place(new_tetromino)
+
+    def move_right(self) -> bool:
+        new_tetromino = self.state.active_piece.translated(1, 0)
+        return self._try_place(new_tetromino)
+
+    def move_down(self) -> bool:
+        new_tetromino = self.state.active_piece.translated(0, 1)
+        return self._try_place(new_tetromino)
