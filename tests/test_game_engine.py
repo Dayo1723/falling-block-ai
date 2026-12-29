@@ -197,3 +197,63 @@ def test_move_after_game_over_is_rejected() -> None:
 
     assert move_success is False
     assert engine.state.active_piece == Tetromino(TetrominoType.O, origin=(4, 10))
+
+
+@pytest.mark.parametrize(
+    ("rotate", "expected_rotation_index"),
+    [
+        (GameEngine.rotate_clockwise, 1),
+        (GameEngine.rotate_anticlockwise, 3),
+    ],
+)
+def test_successful_rotation(
+    rotate: Callable[[GameEngine], bool], expected_rotation_index: int
+) -> None:
+    engine = GameEngine(seed=42)
+    engine.state.active_piece = Tetromino(TetrominoType.T, origin=(4, 8), rotation=0)
+    engine.state.gravity_elapsed_ms = 300
+    engine.state.lock_elapsed_ms = 100
+
+    rotation_success = rotate(engine)
+
+    assert rotation_success is True
+    assert engine.state.active_piece == Tetromino(
+        TetrominoType.T, origin=(4, 8), rotation=expected_rotation_index
+    )
+    assert engine.state.gravity_elapsed_ms == 300
+    assert engine.state.lock_elapsed_ms == 100
+
+
+@pytest.mark.parametrize(
+    ("rotate"),
+    [
+        GameEngine.rotate_clockwise,
+        GameEngine.rotate_anticlockwise,
+    ],
+)
+def test_blocked_rotation_fails(rotate: Callable[[GameEngine], bool]) -> None:
+    engine = GameEngine(seed=42)
+    engine.state.board._grid[12][4] = TetrominoType.O
+    engine.state.active_piece = Tetromino(TetrominoType.T, origin=(3, 10), rotation=0)
+    engine.state.gravity_elapsed_ms = 300
+    engine.state.lock_elapsed_ms = 100
+
+    rotation_success = rotate(engine)
+
+    assert rotation_success is False
+    assert engine.state.active_piece == Tetromino(
+        TetrominoType.T, origin=(3, 10), rotation=0
+    )
+    assert engine.state.gravity_elapsed_ms == 300
+    assert engine.state.lock_elapsed_ms == 100
+
+
+def test_rotation_fails_after_game_over() -> None:
+    engine = GameEngine(seed=42)
+    engine.state.game_over = True
+    original_piece = engine.state.active_piece
+
+    rotation_success = engine.rotate_clockwise()
+
+    assert engine.state.active_piece == original_piece
+    assert rotation_success is False

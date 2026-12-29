@@ -67,3 +67,11 @@ class GameEngine:
     def move_down(self) -> bool:
         new_tetromino = self.state.active_piece.translated(0, 1)
         return self._try_place(new_tetromino)
+
+    def rotate_clockwise(self) -> bool:
+        new_tetromino = self.state.active_piece.rotated_clockwise()
+        return self._try_place(new_tetromino)
+
+    def rotate_anticlockwise(self) -> bool:
+        new_tetromino = self.state.active_piece.rotated_anticlockwise()
+        return self._try_place(new_tetromino)
